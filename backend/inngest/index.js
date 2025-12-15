@@ -1,0 +1,87 @@
+
+import { Inngest } from "inngest";
+import User from "../models/User.js";
+
+export const inngest = new Inngest({ id: "sociasphere" });
+
+const syncUserCreation = inngest.createFunction(
+  { id: "sync-user-from-clerk" },
+  { event: "clerk/user.created" },
+  async ({ event }) => {
+    try {
+      const { id, first_name, last_name, email_addresses, image_url } = event.data;
+      console.log("Received user.created event:", event.data);
+
+      let username = email_addresses[0].email_address.split("@")[0];
+
+      // Ensure username is unique
+      let existingUser = await User.findOne({ username });
+      while (existingUser) {
+        username = username + Math.floor(Math.random() * 10000);
+
+      }
+
+      const userData = {
+        _id: id,
+        email: email_addresses[0].email_address,
+        full_name: first_name + " " + last_name,
+        profile_picture: image_url,
+        username,
+      };
+
+      const createdUser = await User.create(userData);
+      console.log("User successfully created:", createdUser);
+
+    } catch (err) {
+      console.error("Error creating user:", err);
+      throw err; // ensures Inngest shows failed run
+    }
+  }
+);
+
+
+
+// =============== USER UPDATE ===================
+const syncUserUpdation = inngest.createFunction(
+  { id: "update-user-from-clerk" },
+  { event: "clerk/user.updated" },
+  async ({ event }) => {
+
+    const { id, first_name, last_name, email_addresses, image_url } = event.data;
+      console.log("Received user.updated event:", event.data);
+
+    const updatedUserData = {
+      email: email_addresses[0].email_address,
+      full_name: first_name + ' ' + last_name,
+      profile_picture: image_url
+    };
+
+    await User.findByIdAndUpdate(id, updatedUserData);
+
+  }
+);
+
+
+// =============== USER DELETE ===================
+const syncUserDeletion = inngest.createFunction(
+  { id: "delete-user-from-clerk" },
+  { event: "clerk/user.deleted" },
+  async ({ event }) => {
+
+    const { id } = event.data;
+      console.log("Received user.delete event:", event.data);
+
+    // FIXED bug!!
+    await User.findByIdAndDelete(id);
+  }
+);
+
+
+
+
+export const functions = [
+  syncUserCreation,
+  syncUserUpdation,
+  syncUserDeletion,
+];
+
