@@ -13,9 +13,20 @@ import Discover from './pages/Discover'
 import Profile from './pages/Profile'
 import CreatePost from './pages/CreatePost'
 import ChatBox from './pages/ChatBox'
-
+import { useAuth } from '@clerk/clerk-react'
+import { useEffect } from 'react'
 const App = () => {
   const { user } = useUser()
+
+  //gave token
+  const {getToken}=useAuth() 
+useEffect(()=>{
+if(user){
+  getToken().then((token)=>
+  console.log(token)
+  )
+}
+},[user])
   return (
     <>
       <Toaster />
