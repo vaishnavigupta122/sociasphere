@@ -192,8 +192,10 @@ const deleteStory = inngest.createFunction(
 const sendNotificationOfUnseenMessages = inngest.createFunction(
   {
     id: "send-unseen-messages-notification",
-    cron: "0 9 * * *",
     timezone: "America/New_York",
+  },
+  {
+    cron: "0 9 * * *", // ✅ trigger yahan aata hai
   },
   async ({ step }) => {
     const messages = await Message.find({ seen: false })
@@ -205,7 +207,6 @@ const sendNotificationOfUnseenMessages = inngest.createFunction(
       if (!message.to_user_id) return;
 
       const userId = message.to_user_id._id.toString();
-
       unseenCount[userId] = (unseenCount[userId] || 0) + 1;
     });
 
@@ -218,7 +219,8 @@ const sendNotificationOfUnseenMessages = inngest.createFunction(
         <div style="font-family:arial,sans-serif; padding:20px;">
           <h2>Hi ${user.full_name}</h2>
           <p>You have ${unseenCount[userId]} unseen messages.</p>
-          <p>Click 
+          <p>
+            Click 
             <a href="${process.env.FRONTEND_URL}/messages" style="color:#10b981;">
               here
             </a> 
@@ -232,13 +234,14 @@ const sendNotificationOfUnseenMessages = inngest.createFunction(
       await sendEmail({
         to: user.email,
         subject,
-        body
+        body,
       });
     }
 
     return { message: "Notification sent" };
   }
 );
+
 
 export const functions = [
   syncUserCreation,
