@@ -4,6 +4,7 @@ import fs from "fs";
 
 import { inngest } from "../inngest/index.js";
 import Connection from "../models/Connection.js";
+import Post from "../models/Post.js";
 
 // Get user data using userId
 export const getUserData = async (req, res) => {
@@ -349,40 +350,32 @@ export const acceptConnectionRequest = async (req, res) => {
 };
 
 // ///////////////////////profilr
-// export const getUserProfiles = async (req, res) => {
-//   try {
-//     const { profileId } = req.body;
+export const getUserProfiles = async (req, res) => {
+  try {
+    const { profileId } = req.body;
+    const profile = await User.findById(profileId);
 
-//     if (!profileId) {
-//       return res.status(400).json({
-//         success: false,
-//         message: "profileId is required"
-//       });
-//     }
+    if (!profile) {
+      return res.json({
+        success: false,
+        message: "Profile not found"
+      });
+    }
 
-//     const profile = await User.findById(profileId);
+    const posts = await Post.find({ user: profileId })
+      .populate("user");
 
-//     if (!profile) {
-//       return res.status(404).json({
-//         success: false,
-//         message: "Profile not found"
-//       });
-//     }
+    return res.status(200).json({
+      success: true,
+      profile,
+      posts
+    });
 
-//     const posts = await Post.find({ user: profileId })
-//       .populate("user");
-
-//     return res.status(200).json({
-//       success: true,
-//       profile,
-//       posts
-//     });
-
-//   } catch (error) {
-//     console.log(error);
-//     return res.status(500).json({
-//       success: false,
-//       message: error.message
-//     });
-//   }
-// };
+  } catch (error) {
+    console.log(error);
+    return res.json({
+      success: false,
+      message: error.message
+    });
+  }
+};

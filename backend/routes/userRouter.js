@@ -1,8 +1,8 @@
 import express from 'express'
-import { getUserData,updateUserData,discoverUsers,followUsers,unfollowUsers, sendConnectionRequest, acceptConnectionRequest, getUserConnections,} from '../controller/userController.js'
+import { getUserData,updateUserData,discoverUsers,followUsers,unfollowUsers, sendConnectionRequest, acceptConnectionRequest, getUserConnections, getUserProfiles,} from '../controller/userController.js'
 import { protect } from '../middleware/auth.js'
 import { upload } from '../configs/multer.js'
-// import { getUserRecentMessages } from '../controller/messageController.js'
+import { getUserRecentMessages } from '../controller/messageController.js'
 
 const userRouter = express.Router()
 
@@ -21,9 +21,9 @@ userRouter.post('/unfollow',protect,unfollowUsers)
 userRouter.post('/connect',protect,sendConnectionRequest)
 userRouter.post('/accept',protect,acceptConnectionRequest)
 userRouter.get('/connections',protect,getUserConnections)
+ userRouter.post('/profiles',protect,getUserProfiles)
 
-// userRouter.post('/profiles',protect,getUserProfiles)
-// userRouter.get('/recent-messages',protect,getUserRecentMessages)
+ userRouter.get('/recent-messages',protect,getUserRecentMessages)
 
 
 export default userRouter
