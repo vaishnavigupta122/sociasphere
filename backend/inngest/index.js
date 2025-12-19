@@ -192,7 +192,8 @@ const deleteStory = inngest.createFunction(
 const sendNotificationOfUnseenMessages = inngest.createFunction(
   {
     id: "send-unseen-messages-notification",
-    cron: "TZ=America/New_York 0 9 * * *",
+    cron: "0 9 * * *",
+    timezone: "America/New_York",
   },
   async ({ step }) => {
     const messages = await Message.find({ seen: false })
