@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import { MapPin, MessageCircle, Plus, UserPlus } from 'lucide-react'
-// import { useSelector, useDispatch } from 'react-redux'
+ import { useSelector, useDispatch } from 'react-redux'
 // import { useAuth } from '@clerk/clerk-react'
 // import api from '../api/axios'
 import { toast } from 'react-hot-toast'
@@ -10,9 +10,9 @@ import { dummyUserData } from '../assets/assets'
 // import { fetchUser } from '../features/user/userSlice'
 
 const UserCard = ({ user }) => {
-    //     const currentUser = useSelector((state) => state.user.value)
-    //    console.log("CURRENT USER:", currentUser)
-    //     const { getToken } = useAuth()
+        const currentUser = useSelector((state) => state.user.value)
+       console.log("CURRENT USER:", currentUser)
+        // const { getToken } = useAuth()
     //     const dispatch = useDispatch()
     //     const navigate = useNavigate()
 
@@ -72,7 +72,6 @@ const UserCard = ({ user }) => {
     //         setConnLoading(false)
     //     }
     // }
-    const currentUser = dummyUserData
     const handleFollow = async () => { }
     const handleConnectionRequest = async () => { }
 

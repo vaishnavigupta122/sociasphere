@@ -7,10 +7,9 @@ import PostCard from '../component/PostCard'
 import moment from 'moment'
 import ProfileModal from '../component/ProfileModal'
 import toast from 'react-hot-toast'
-// import { useSelector } from 'react-redux'
-// import { useAuth } from '@clerk/clerk-react'
-// import api from '../api/axios.js'
-
+ import { useSelector } from 'react-redux'
+ import { useAuth } from '@clerk/clerk-react'
+ import api from '../api/axios.js'
 
 const Profile = () => {
   const { profileId } = useParams()
@@ -18,59 +17,45 @@ const Profile = () => {
   const [posts, setPosts] = useState([])
   const [activeTab, setActiveTab] = useState('posts')
   const [showEdit, setShowEdit] = useState(false)
-//   const { getToken } = useAuth()
+  const { getToken } = useAuth()
   ////cerete variable store current user idddddddddd
-
-//   const currentUser = useSelector((state) => state.user.value)
+  const currentUser = useSelector((state) => state.user.value)
 
   ////////////////////////update profileeeeeeeee and gave thedata in backend
-//   const fetchUser = async (profileId) => {
-//     const token = await getToken()
-//     console.log("TOKEN =", token);
+  const fetchUser = async (profileId) => {
+    const token = await getToken()
+    // console.log("TOKEN =", token);
 
-//     try {
-//       const { data } = await api.post('/api/user/profiles', { profileId },
-//         {
-//           headers: { Authorization: `Bearer ${token}` }
-//         }
-//       )
-//       console.log("API RESPONSE =", data);
+    try {
+      const { data } = await api.post('/api/user/profiles', { profileId },
+        {
+          headers: { Authorization: `Bearer ${token}` }
+        }
+      )
+      // console.log("API RESPONSE =", data);
 
-//       if (data.success) {
-//         setUser(data.profile)
-//         setPosts(data.posts)
-//       }
-//       else {
-//         toast.error(data.message)
-//       }
-//     }
-//     catch (error) {
-//       toast.error(error.message)
-//     }
-//   }
-  // useEffect(() => {
-  //  if(profileId){
-  //   fetchUser(profileId)
-  //  }
-  //  else{
-  //   ////state store current user
-  //   fetchUser(currentUser._id)
+      if (data.success) {
+        setUser(data.profile)
+        setPosts(data.posts)
+      }
+      else {
+        toast.error(data.message)
+      }
+    }
+    catch (error) {
+      toast.error(error.message)
+    }
+  }
 
-  //  }
-  // }, [profileId,currentUser])
+  useEffect(() => {
+    if (profileId) {
+      fetchUser(profileId)
+    } else if (currentUser?._id) {
 
-//   useEffect(() => {
-//     if (profileId) {
-//       fetchUser(profileId)
-//     } else if (currentUser?._id) {
-//       fetchUser(currentUser._id)
-//     }
-//   }, [profileId, currentUser?._id])
- const fetchUser=async()=>{
-    setUser(dummyUserData)
-    setPosts(dummyPostsData)
- }
-useEffect(()=>{fetchUser()},[])
+      fetchUser(currentUser._id)
+    }
+  }, [profileId, currentUser?._id])
+
   return user ? (
     <div className='relative h-full overflow-y-scroll bg-gray-50 p-6 '>
       <div className='max-3-3xl mx-auto'>
@@ -110,14 +95,14 @@ useEffect(()=>{fetchUser()},[])
 
           {/* mediaaa dataaaaaaaaaaaaaaaaaaaa */}
           {
-            activeTab == 'media' && (
+            activeTab =='media' && (
               <div className='flex flex-wrap mt-6 max-w-6xl'>
                 {
-                  posts.filter((post) => post.image_urls.length > 0).map((post) => (
+                 posts.filter(post => Array.isArray(post.image_url) && post.image_url.length > 0).map((post) => (
                     <>
                       {
-                        post.image_urls.map((image, index) => (
-                          <Link target='blank' to={image} key={index} className='relative group'>
+                        post.image_url.map((image, index) => (
+                          <Link target='_blank' to={image} key={index} className='relative group'>
                             <img src={image} key={index} className='w-64 aspect-video object-cover' alt="" />
                             <p className='absolute bottom-0 right-0 text-xs p-1 px-3 backdrop-blur-xl text-white opacity-0 group-hover:opacity-100 transition duration-300  ' >
                               Posted {moment(post.createdAt).fromNow()}

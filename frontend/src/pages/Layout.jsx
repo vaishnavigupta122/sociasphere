@@ -6,17 +6,16 @@ import { X } from 'lucide-react'
 import { Menu } from 'lucide-react'
 import { dummyUserData } from '../assets/assets'
 import Loading from '../component/Loading'
-// import { useSelector } from 'react-redux'
+ import { useSelector } from 'react-redux'
 
 
 const Layout = () => {
 
-    ///////dummmy dataremove and use the use selector to dispaky the ftetch dtaa
-    //    const user = useSelector((state) => state.user.value)
+    /////dummmy dataremove and use the use selector to dispaky the ftetch dtaa
+       const user = useSelector((state) => state.user.value)
     // console.log("REDUX USER:", user);
 
     const [sideBarOpen, setSideBarOpen] = useState(false)
-    const user = dummyUserData
     return user ? (
 
         <div className='w-full flex h-screen' >

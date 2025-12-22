@@ -1,7 +1,7 @@
 import { ArrowLeft, Sparkle, TextIcon, Upload } from 'lucide-react'
 import React, { useState } from 'react'
-// import { useAuth } from '@clerk/clerk-react'
-// import api from '../api/axios'
+import { useAuth } from '@clerk/clerk-react'
+import api from '../api/axios'
 import { toast } from 'react-hot-toast'
 const StoryModel = ({ setShowModal, fetchStories }) => {
     const bgColors = ["#4f46e5", "#7c3aed", "#db2777", "#e11d48", "#ca8a04", "#0d9488"]
@@ -11,95 +11,84 @@ const StoryModel = ({ setShowModal, fetchStories }) => {
     const [media, setMedia] = useState(null)
     const [previewUrl, setPreviewUrl] = useState(null)
 
-    // const MAX_VIDEO_DURATION = 60//second
-    // const MAX_VIDEO_SIZE_MB = 50///mb
-
-    //     const handleMediaUpload = (e) => {
-    //         const file = e.target.files?.[0]
-    //         if (file) {
-    //             if (file.type.startsWith("video")) {
-    //                 if (file.size > MAX_VIDEO_SIZE_MB * 1024 * 1024) {
-    //                     toast.error(`Video file size cannot exveed ${MAX_VIDEO_SIZE_MB} MB. `)
-    //                     setMedia(null)
-    //                     setPreviewUrl(null)
-    //                     return
-    //                 }
-    //                 const video = document.createElement('video');
-    //                 video.preload = 'metadata'
-    //                 video.onloadedmetadata = () => {
-    //                     URL.revokeObjectURL(video.src)
-    //                     if (video.duration > MAX_VIDEO_DURATION) {
-    //                         toast.error("Video duration can not exceed 1minute....")
-    //                         setMedia(null)
-    //                         setPreviewUrl(null)
-    //                     }
-    //                     else {
-    //                         setMedia(file)
-    //                         setPreviewUrl(URL.createObjectURL(file))
-    //                         setText('')
-    //                         setMode("media")
-    //                     }
-    //                 }
-    //                 video.onerror = () => toast.error("Invalid video file.");
-
-
-    //                 video.src = URL.createObjectURL(file)
-    //             }
-    //             else if (file.type.startsWith("image")) {
-    //                 setMedia(file)
-    //                 setPreviewUrl(URL.createObjectURL(file))
-    //                 setText('')
-    //                 setMode("media")
-    //             }
-    //         }
-
-
-    //     }
-    //     const { getToken } = useAuth()
-
-    //   const handleCreateStory = async () => {
-
-    //     const media_type=mode==='media'?media ?.type.startsWith('image')?'image':"video":"text"
-
-    //     if (media_type === "text" && !text) {
-    //         throw new Error("Please enter some text");
-    //     }
-
-    //     let formData = new FormData();
-    //     formData.append("content", text);
-    //     formData.append("media_type", media_type);
-    //     formData.append("media", media);
-    //     formData.append("background_color", background);
-
-    //     try {
-    //         const { data } = await api.post("api/story/create", formData, {
-    //             headers: { Authorization: `Bearer ${await getToken()}` },
-    //         });
-
-    //         if (data.success) {
-    //             setShowModal(false);
-    //             toast.success("Story created successfully");
-    //             fetchStories();
-    //         } else {
-    //             toast.error(data.message);
-    //         }
-    //     } catch (error) {
-    //         toast.error(error.message);
-    //     }
-    // };
+    const MAX_VIDEO_DURATION = 60//second
+    const MAX_VIDEO_SIZE_MB = 50///mb
 
     const handleMediaUpload = (e) => {
         const file = e.target.files?.[0]
         if (file) {
-            setMedia(file)
-            setPreviewUrl(URL.createObjectURL(file))
+            if (file.type.startsWith("video")) {
+                if (file.size > MAX_VIDEO_SIZE_MB * 1024 * 1024) {
+                    toast.error(`Video file size cannot exveed ${MAX_VIDEO_SIZE_MB} MB. `)
+                    setMedia(null)
+                    setPreviewUrl(null)
+                    return
+                }
+                const video = document.createElement('video');
+                video.preload = 'metadata'
+                video.onloadedmetadata = () => {
+                    URL.revokeObjectURL(video.src)
+                    if (video.duration > MAX_VIDEO_DURATION) {
+                        toast.error("Video duration can not exceed 1minute....")
+                        setMedia(null)
+                        setPreviewUrl(null)
+                    }
+                    else {
+                        setMedia(file)
+                        setPreviewUrl(URL.createObjectURL(file))
+                        setText('')
+                        setMode("media")
+                    }
+                }
+                video.onerror = () => toast.error("Invalid video file.");
+
+
+                video.src = URL.createObjectURL(file)
+            }
+            else if (file.type.startsWith("image")) {
+                setMedia(file)
+                setPreviewUrl(URL.createObjectURL(file))
+                setText('')
+                setMode("media")
+            }
         }
-    }
-    const handleCreateStory = async () => {
+
 
     }
+    const { getToken } = useAuth()
 
-    return (
+  const handleCreateStory = async () => {
+ 
+    const media_type=mode==='media'?media ?.type.startsWith('image')?'image':"video":"text"
+
+    if (media_type === "text" && !text) {
+        throw new Error("Please enter some text");
+    }
+
+    let formData = new FormData();
+    formData.append("content", text);
+    formData.append("media_type", media_type);
+    formData.append("media", media);
+    formData.append("background_color", background);
+
+    try {
+        const { data } = await api.post("api/story/create", formData, {
+            headers: { Authorization: `Bearer ${await getToken()}` },
+        });
+
+        if (data.success) {
+            setShowModal(false);
+            toast.success("Story created successfully");
+            fetchStories();
+        } else {
+            toast.error(data.message);
+        }
+    } catch (error) {
+        toast.error(error.message);
+    }
+};
+
+   return (
         <div className="fixed inset-0 z-50 min-h-screen bg-black/80 backdrop-blur text-white flex justify-center">
             <div className="w-90 max-w-md">
 
@@ -170,10 +159,7 @@ const StoryModel = ({ setShowModal, fetchStories }) => {
                             type="file"
                             accept="image/*,video/*"
                             className="hidden"
-                            onChange={(e) => {
-                                handleMediaUpload(e);
-                                setMode('media')
-                            }}
+                            onChange={handleMediaUpload}
                         />
                         <Upload size={18} />Photo/Video
                     </label>
@@ -184,11 +170,10 @@ const StoryModel = ({ setShowModal, fetchStories }) => {
                     className="flex items-center justify-center gap-2 text-white py-3 mt-4 w-full rounded bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 active:scale-95 transition cursor-pointer"
                     onClick={() => {
                         toast.promise(
-                            handleCreateStory(), {
-                            loading: 'Saving',
-                            success: <p>story adddedd</p>,
-                            error: e => <p>{e.message}</p>
-                        }
+                            (async () => await handleCreateStory())(),
+                            {
+                                loading: "Saving...",
+                            }
                         );
                     }}
                 >
@@ -198,7 +183,7 @@ const StoryModel = ({ setShowModal, fetchStories }) => {
         </div>
     );
 };
-
-
+     
+     
 
 export default StoryModel

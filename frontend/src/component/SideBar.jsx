@@ -4,14 +4,12 @@ import { Link, useNavigate } from 'react-router-dom'
 import MenuItems from '../component/MenuItems'
 import { CirclePlus, LogOut } from 'lucide-react'
 import { UserButton, useClerk } from '@clerk/clerk-react'
-// import {  useSelector } from 'react-redux'
+ import {  useSelector } from 'react-redux'
 
 const SideBar = ({sideBarOpen, setSideBarOpen}) => {
   const navigate = useNavigate()
 
-const user=dummyUserData
-
-  // const user = useSelector((state)=>state.user.value )
+const user = useSelector((state)=>state.user.value )
   
   
   const { signOut } = useClerk()

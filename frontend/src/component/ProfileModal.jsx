@@ -1,57 +1,50 @@
 import React, { useState } from 'react'
 import { dummyUserData } from '../assets/assets'
 import { Pencil } from 'lucide-react'
-// import { useSelector, useDispatch } from 'react-redux'
-// import { updateUser } from '../features/user/userSlice.js'
-// import { useAuth } from '@clerk/clerk-react'
+import { useSelector, useDispatch } from 'react-redux'
+import { updateUser } from '../features/user/userSlice.js'
+import { useAuth } from '@clerk/clerk-react'
 import { toast } from 'react-hot-toast'
 
 const ProfileModal = ({ setShowEdit }) => {
-    // const user = useSelector((state) => state.user.value)
-    // const dispatch = useDispatch()
-    // const { getToken } = useAuth()
-    const user=dummyUserData
+    const user = useSelector((state) => state.user.value)
+    const dispatch = useDispatch()
+    const { getToken } = useAuth()
 
     const [editForm, setEditForm] = useState({
         username: user.username,
         bio: user.bio,
         location: user.location,
         profile_picture: null,
+        cover_photo: null,
         full_name: user.full_name,
     })
+    const handleSaveProfile = async (e) => {
+        e.preventDefault();
 
-    // const handleSaveProfile = async (e) => {
-    //     e.preventDefault()
-    //     /////////////////update the edit dtaaaaa
+        try {
+            const userData = new FormData();
+            const { full_name, username, bio, location, profile_picture, cover_photo } = editForm;
 
-    //     try {
-    //         const userData = new FormData();
-    //         const { full_name,
-    //             username, bio, location,
-    //             profile_picture, cover_photo } = editForm
+            userData.append('username', username);
+            userData.append('bio', bio);
+            userData.append('full_name', full_name);
+            userData.append('location', location);
+            if (profile_picture) userData.append('profile', profile_picture);
+            if (cover_photo) userData.append('cover', cover_photo);
 
-    //         userData.append('username', username)
-    //         userData.append('bio', bio)
-    //         userData.append('full_name', full_name)
-    //         userData.append('location', location)
-    //         profile_picture && userData.append('profile', profile_picture)
-    //         cover_photo && userData.append('cover', cover_photo)
-    //         const token = await getToken()
-    //         dispatch(updateUser({
-    //             userData, token
-    //         }))
-    //         setShowEdit(false)
+            const token = await getToken();
+            dispatch(updateUser({ userData, token }))
 
-    //     }
-    //     catch (error) {
-    //         toast.error(error.message)
-    //     }
+            setShowEdit(false);
+            toast.success("Profile updated successfully");
+        } catch (error) {
+            toast.error(error.message || "Update failed");
+        }
+    };
 
-    // }
-    
-const handleSaveProfile = async (e) => {
-     e.preventDefault()
-}
+
+
     return (
         <div className='fixed top-0 bottom-0 left-0 right-0 z-110 h-screen overflow-y-scroll bg-black/50' >
             <div className='max-w-2xl sm:py-6 mx-auto'>
@@ -59,17 +52,7 @@ const handleSaveProfile = async (e) => {
                     <h1 className='text-2xl font-bold text-gray-900 mb-6  '>
                         Edit Profile
                     </h1>
-                    <form onSubmit={
-                        (e) => toast.promise(
-                            handleSaveProfile(e),
-                            {
-                                loading: 'Saving......',
-                                 success: "Profile Updated!",
-                                error: "Failed to update",
-                            }
-                        )
-
-                    }
+                    <form onSubmit={handleSaveProfile}
 
                         className='space-y-4'>
                         {/* profile picture */}
@@ -88,11 +71,12 @@ const handleSaveProfile = async (e) => {
                         </div>
                         {/* cover photo/............. */}
                         <div className='flex flex-col items-start gap-3 ' >
-                            <label htmlFor='cover_photo' className='block text-sm font-medium taxt-gray-700 mb-1' >
+                            <label htmlFor='cover_photo' className='block text-sm font-medium text-gray-700 mb-1' >
                                 Cover Photo
                                 <input hidden type="file" accept='image/*' id="cover_photo" className='w-full p-3 border border-gray-200 rounded-lg'
                                     onChange={(e) => setEditForm({ ...editForm, cover_photo: e.target.files[0] })} />
-                                <div className='group/cover relative'>
+                                <div className='absolute hidden group-hover/cover:flex top-0 left-0 right-0 bottom-0 bg-black/20 rounded-lg items-center justify-center'>
+
                                     <img src={editForm.cover_photo ? URL.createObjectURL(editForm.cover_photo) : user.cover_photo} alt="" className='w-80 h-40 rounded-lg bg-gradient-to-r from-indigo-200 via-purple-200 to-pink-200 object-cover mt-2 ' />
                                     <div className='absolute hidden group-hover/profile:flex top-0 left-0  right-0 bottom-0 bg-black/20 rounded-full items-center justify-center '>
                                         <Pencil className='w-5 h-5 text-white ' />

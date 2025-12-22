@@ -60,7 +60,7 @@ const UserProfileInfo = ({ user, posts, profileId, setShowEdit }) => {
                                 {user.followers.length}
                             </span>
                             <span className='text-xs sm:text-sm text-gray-500 ml-1.5' >
-                                Folloers
+                                Followers
                             </span>
                         </div>
                         <div>
