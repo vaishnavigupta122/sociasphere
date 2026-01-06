@@ -1,13 +1,56 @@
-import {createSlice} from '@reduxjs/toolkit'
+import { createAsyncThunk, createSlice } from '@reduxjs/toolkit'
+import api from '../../api/axios.js'
 
-const initialState={
-    messages:[]
+const initialState = {
+    messages: []
 }
-const messagesSlice=createSlice({
-    name:'messages',
+
+
+
+
+export const fetchMessages = createAsyncThunk(
+    'messages/fetchMessages',
+    async ({ token, userId }) => {
+        const { data } = await api.post('/api/message/get',
+
+            { to_user_id: userId }, // body
+            {
+                headers: {
+                    Authorization: `Bearer ${token}`
+                }
+            }
+        )
+
+        console.log("✅ Backdddddend response:", data);
+        return data.success ? data : null;
+    }
+);
+
+
+
+const messagesSlice = createSlice({
+    name: 'messages',
     initialState,
-    reducers:{
+    reducers: {
+        setMessages: (state, action) => {
+            state.messages = action.payload
+        },
+        addMessages: (state, action) => {
+            state.messages = [...state.messages, action.payload]
+        },
+        resetMessages: (state) => {
+            state.messages = []
+        }
+    },
+    extraReducers: (builder) => {
+        builder.addCase(fetchMessages.fulfilled, (state, action) => {
+            if (action.payload) {
+                state.messages = action.payload.messages
+            }
+        });
 
     }
 })
+export const { setMessages, addMessages, resetMessages } = messagesSlice.actions;
+
 export default messagesSlice.reducer

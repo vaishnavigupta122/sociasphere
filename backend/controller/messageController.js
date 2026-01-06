@@ -6,29 +6,41 @@ import Message from "../models/Message.js"
 const connections = {}
 
 //////////contoller functiom for the see enpoint
-export const ssrController = async (req, res) => {
+export const ssrController = (req, res) => {
     const { userId } = req.params;
     console.log("New client connected:", userId);
 
     // Set SSE headers
     res.setHeader("Content-Type", "text/event-stream");
-    res.setHeader("Cache-Control", "no-cache, no-transform");
+    res.setHeader("Cache-Control", "no-cache");
     res.setHeader("Connection", "keep-alive");
     res.setHeader("Access-Control-Allow-Origin", "*");
     res.flushHeaders();
 
     // Store client connection
-    connections[userId] = res;
+    // connections[userId] = res;
+    if (!connections[userId]) {
+        connections[userId] = new Set();
+    }
+    connections[userId].add(res);
+
 
     // Send initial message
-    res.write('log: "Connected to SSE stream\n\n');
 
 
     // Handle disconnect
-    req.on("close", () => {
-        delete connections[userId];
-        console.log("Client disconnected:");
-    });
+    // req.on("close", () => {
+    //     delete connections[userId];
+    //     console.log("Client disconnected:");
+    // })
+      req.on("close", () => {
+    connections[userId].delete(res);
+    if (connections[userId].size === 0) {
+      delete connections[userId];
+    }
+  });
+
+
 };
 
 
@@ -78,21 +90,27 @@ export const sendMessage = async (req, res) => {
             media_url,
         });
 
-        res.json({
-            success: true,
-            message
-        });
 
         const messageWithUser = await Message.findById(message._id)
             .populate("from_user_id");
 
+        res.json({
+            success: true,
+            message:messageWithUser
+        });
 
 
         // Send via SSE if user is connected
+        // if (connections[to_user_id]) {
+        //     connections[to_user_id].write(
+        //         `data: ${JSON.stringify(messageWithUser)}\n\n`
+        //     );
+        // }
+
         if (connections[to_user_id]) {
-            connections[to_user_id].write(
-                `data: ${JSON.stringify(messageWithUser)}\n\n`
-            );
+            connections[to_user_id].forEach((client) => {
+                client.write(`data: ${JSON.stringify(messageWithUser)}\n\n`);
+            });
         }
 
     } catch (error) {
@@ -115,7 +133,7 @@ export const getChatMessages = async (req, res) => {
                 { from_user_id: userId, to_user_id },
                 { from_user_id: to_user_id, to_user_id: userId },
             ],
-        }).sort({ createdAt: -1 });
+        }).sort({ createdAt: 1 });
         ////////mark message as seeennnnn
         await Message.updateMany({
             from_user_id: to_user_id,
@@ -141,9 +159,14 @@ export const getChatMessages = async (req, res) => {
 export const getUserRecentMessages = async (req, res) => {
     try {
         const { userId } = req.auth()
+
         const messages = await Message.find({
             to_user_id: userId
-        }.populate('from_user_id  to_user_id')).sort({ createdAt: -1 });
+        })
+            .populate('from_user_id to_user_id')
+            .sort({ createdAt: -1 });
+
+
         res.json({
             success: true,
             messages,

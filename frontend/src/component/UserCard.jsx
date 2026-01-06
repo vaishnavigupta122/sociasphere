@@ -1,79 +1,71 @@
 import React, { useState } from 'react'
 import { MapPin, MessageCircle, Plus, UserPlus } from 'lucide-react'
- import { useSelector, useDispatch } from 'react-redux'
-// import { useAuth } from '@clerk/clerk-react'
-// import api from '../api/axios'
+import { useSelector, useDispatch } from 'react-redux'
+import { useAuth } from '@clerk/clerk-react'
+import api from '../api/axios'
 import { toast } from 'react-hot-toast'
 import { dummyUserData } from '../assets/assets'
-
-// import { useNavigate } from 'react-router-dom'
-// import { fetchUser } from '../features/user/userSlice'
+import { useNavigate } from 'react-router-dom'
+import { fetchUser } from '../features/user/userSlice'
 
 const UserCard = ({ user }) => {
-        const currentUser = useSelector((state) => state.user.value)
-       console.log("CURRENT USER:", currentUser)
-        // const { getToken } = useAuth()
-    //     const dispatch = useDispatch()
-    //     const navigate = useNavigate()
+    const currentUser = useSelector((state) => state.user.value)
+    console.log("CURRENT USER:", currentUser)
+    const { getToken } = useAuth()
+    const dispatch = useDispatch()
+    const navigate = useNavigate()
 
-    // Safe checks for following & connections
-    // const isFollowing = currentUser?.following?.some(f => f._id === user._id)
-    // const isConnected = currentUser?.connections?.some(c => c._id === user._id)
-
+  
     // FOLLOW USER
-    // const handleFollow = async () => {
-    //     if (isSelf) return
+    const handleFollow = async () => {
+        try {
+            const token = await getToken()
 
-    //     try {
-    //         const token = await getToken()
+            const { data } = await api.post(
+                '/api/user/follow',
+                { id: user._id },
+                { headers: { Authorization: `Bearer ${token}` } }
+            )
 
-    //         const { data } = await api.post(
-    //             'api/user/follow',
-    //             { id: user._id },
-    //             { headers: { Authorization: `Bearer ${token}` } }
-    //         )
-    //         console.log("dataaaaaaa",data)
+            if (data.success) {
+                toast.success(data.message)
+                dispatch(fetchUser(token))
+            } else {
+                toast.error(data.message)
+            }
+        } catch (error) {
+            toast.error(error.message)
+        }
+    }
 
-    //         if (data.success) {
-    //             toast.success(data.message)
-    //             dispatch(fetchUser(token))
-    //         } else {
-    //             toast.error(data.message)
-    //         }
-    //     } catch (error) {
-    //         toast.error(error.message)
-    //     }
-    // }
+    // CONNECT USER
+    const handleConnectionRequest = async () => {
+        if (currentUser.connections.includes(user._id)){
+            return navigate(`/messages/${user._id}`)
+        }
+         
 
-    // // CONNECT USER
-    // const handleConnectionRequest = async () => {
-    //     if (isConnected) return navigate(`/message/${user._id}`)
+        try {
+    
+            const token = await getToken()
 
-    //     try {
-    //         setConnLoading(true)
-    //         const token = await getToken()
+            const { data } = await api.post(
+                '/api/user/connect',
+                { id: user._id },
+                { headers: { Authorization: `Bearer ${token}` } }
+            ) 
 
-    //         const { data } = await api.post(
-    //             'api/user/connect',
-    //             { id: user._id },
-    //             { headers: { Authorization: `Bearer ${token}` } }
-    //         )
-    //         console.log("bbbbbbbbbbbbb",data)
+            if (data.success) {
+                toast.success(data.message)
+                dispatch(fetchUser(token))
+            } else {
+                toast.error(data.message)
+            }
+        } catch (error) {
+            toast.error(error.message)
+        } 
+    }
 
-    //         if (data.success) {
-    //             toast.success(data.message)
-    //             dispatch(fetchUser(token))
-    //         } else {
-    //             toast.error(data.message)
-    //         }
-    //     } catch (error) {
-    //         toast.error(error.message)
-    //     } finally {
-    //         setConnLoading(false)
-    //     }
-    // }
-    const handleFollow = async () => { }
-    const handleConnectionRequest = async () => { }
 
     return (
         <div className="p-4 pt-6 flex flex-col justify-between w-60 shadow border border-gray-200 rounded-md hover:shadow-lg hover:scale-[1.02] transition">
@@ -84,9 +76,9 @@ const UserCard = ({ user }) => {
 
                 {user.username && <p className="text-gray-500">@{user.username}</p>}
 
-                {user.bio && (  <p className="text-gray-600 mt-2 text-center text-sm px-4">
-                        {user.bio}
-                    </p>
+                {user.bio && (<p className="text-gray-600 mt-2 text-center text-sm px-4">
+                    {user.bio}
+                </p>
                 )}
             </div>
 
@@ -97,7 +89,7 @@ const UserCard = ({ user }) => {
                 </div>
 
                 <div className="flex items-center gap-1 border border-gray-300 rounded-full px-3 py-1">
-                    <span>{ user.followers.length }</span> Followers
+                    <span>{user.followers.length}</span> Followers
                 </div>
             </div>
 
@@ -130,5 +122,4 @@ const UserCard = ({ user }) => {
 }
 
 export default UserCard
-
 

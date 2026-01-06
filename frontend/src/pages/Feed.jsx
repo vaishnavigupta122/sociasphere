@@ -20,10 +20,10 @@ const Feed = () => {
                 headers: { Authorization: `Bearer ${await getToken()}` }
             })
 
-            console.log("API Response:", data)
+            // console.log("API Response:", data)
 
             if (data.success) {
-                console.log('vvv', data.posts)
+                // console.log('vvv', data.posts)
                 setFeeds(data.posts)  // <-- fixed here
             } else {
                 toast.error(data.message)

@@ -72,7 +72,7 @@ const StoryModel = ({ setShowModal, fetchStories }) => {
     formData.append("background_color", background);
 
     try {
-        const { data } = await api.post("api/story/create", formData, {
+        const { data } = await api.post("/api/story/create", formData, {
             headers: { Authorization: `Bearer ${await getToken()}` },
         });
 

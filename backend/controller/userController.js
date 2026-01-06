@@ -143,12 +143,9 @@ export const followUsers = async (req, res) => {
 
     const user = await User.findById(userId);
 
-    // FIX HERE
-    const alreadyFollowing = user.following
-      .map(f => f.toString())
-      .includes(id.toString());
 
-    if (alreadyFollowing) {
+
+    if (user.following.includes(id)) {
       return res.json({
         success: false,
         message: "You are already following this user",
@@ -156,13 +153,12 @@ export const followUsers = async (req, res) => {
     }
 
     // follow user
-    user.following.push(id.toString());
+    user.following.push(id);
     await user.save();
 
     const toUser = await User.findById(id);
-
     // also convert here for safety
-    toUser.followers.push(userId.toString());
+    toUser.followers.push(userId);
     await toUser.save();
 
     res.json({ success: true, message: "Now you are following this user" });
@@ -181,13 +177,13 @@ export const unfollowUsers = async (req, res) => {
 
     const user = await User.findById(userId);
     user.following = user.following.filter(
-      (u) => u.toString() !== id.toString()
+      (user) => user !== id
     );
     await user.save();
 
     const toUser = await User.findById(id);
     toUser.followers = toUser.followers.filter(
-      (u) => u.toString() !== userId.toString()
+      (user) => user !== userId
     );
     await toUser.save();
 
@@ -238,19 +234,10 @@ export const sendConnectionRequest = async (req, res) => {
     });
 
     if (!connection) {
-      const newConnection = await Connection.create({
+      await Connection.create({
         from_user_id: userId,
         to_user_id: id
       });
-
-      ///////////////////////////////////////event adddd story controoler k badddd
-
-      await inngest.send({
-        name: 'app/connection-request',
-        data: { connectionId: newConnection._id }
-      })
-      //////////////////////////////////////////////
-
       return res.json({ success: true, message: "Connection request sent succesfully" });
     }
 
@@ -271,44 +258,36 @@ export const sendConnectionRequest = async (req, res) => {
 export const getUserConnections = async (req, res) => {
   try {
     const { userId } = req.auth();
-    console.log("UserID:", userId);
 
     const user = await User.findById(userId)
-      .populate("connections followers following");
+      .populate('followers')
+      .populate('following')
+      .populate('connections');
 
-    const connections = user.connections;
-    const followers = user.followers;
-    const following = user.following;
+    const connections = user.connections
+    const followers = user.followers
+    const following = user.following
 
-    const pendingConnections =
-      (await Connection.find({
+
+    const pendingConnections = (
+      await Connection.find({
         to_user_id: userId,
         status: "pending"
-      }).populate("from_user_id"))
-        .map(connection => connection.from_user_id);
-    console.log("Pending:", pendingConnections)
-
-    res.json({
+      }).populate("from_user_id")).map(connection => connection.from_user_id)
+    
+      res.json({
       success: true,
       connections,
       followers,
       following,
       pendingConnections
     });
-
-    console.log({
-      connections: user.connections,
-      followers: user.followers,
-      following: user.following,
-      pendingConnections
-    });
-
-
+  
   } catch (error) {
-    console.log(error);
     res.json({ success: false, message: error.message });
   }
 };
+
 
 // accpet connectopn request
 
@@ -334,7 +313,7 @@ export const acceptConnectionRequest = async (req, res) => {
 
 
     const toUser = await User.findById(id);
-    toUser.connections.push(user)
+    toUser.connections.push(userId)
     await toUser.save();
 
     // 2. Update the connection

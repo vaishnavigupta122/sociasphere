@@ -5,49 +5,40 @@ import { Plus } from 'lucide-react'
 import moment from 'moment'
 import StoryModel from './StoryModel'
 import StoryViewer from './StoryViewer'
-// import { useAuth } from '@clerk/clerk-react'
-// import api from '../api/axios'
-// import { toast } from 'react-hot-toast'
+ import { useAuth } from '@clerk/clerk-react'
+import api from '../api/axios'
+import { toast } from 'react-hot-toast'
 const StoriesBar = () => {
 
     const [showModal, setShowModal] = useState(false)
     const [viewStory, setViewStory] = useState(null)
     const [stories, setStories] = useState([])
-
- const fetchStories=async()=>{
-    setStories(dummyStoriesData)
- }
-useEffect(() => {
-  fetchStories()
-}, [])
- 
+     const { getToken } = useAuth()
 
 
-    // const { getToken } = useAuth()
-    // const fetchStories = async () => {
-    //     try {
-    //         const { data } = await api.get("api/story/get", {
-    //             headers: { Authorization: `Bearer ${await getToken()}` },
-    //         });
-    //         console.log("bbbbbbbb",data)
-    //         if (data.success) {
+     const fetchStories = async () => {
+        try {
+            const { data } = await api.get("/api/story/get", {
+                headers: { Authorization: `Bearer ${await getToken()}` },
+            });
+            if (data.success) {
                 
-    //             setStories(data.stories)
-    //         }
-    //         else {
-    //             toast(data.message)
-    //         }
-    //     }
-    //     catch (error) {
-    //         toast.error(error.message)
-    //     }
+                setStories(data.stories)
+            }
+            else {
+                toast(data.message)
+            }
+        }
+        catch (error) {
+            toast.error(error.message)
+        }
 
 
-    // }
+    }
 
-    // useEffect(() => {
-    //     fetchStories();
-    // }, [])
+    useEffect(() => {
+        fetchStories();
+    }, [])
 
     return (
         <div className='w-screen sm:w-[calc(100vw-240px)] lg:max-w-2xl no-scrollbar overflow-x-auto px-4' >

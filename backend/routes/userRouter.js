@@ -15,13 +15,20 @@ userRouter.post('/update', upload.fields([
     protect, updateUserData
 )
 userRouter.post('/discover',protect,discoverUsers)
+///usercard
 userRouter.post('/follow',protect,followUsers)
-userRouter.post('/unfollow',protect,unfollowUsers)
-
 userRouter.post('/connect',protect,sendConnectionRequest)
-userRouter.post('/accept',protect,acceptConnectionRequest)
+///c=slice
 userRouter.get('/connections',protect,getUserConnections)
- userRouter.post('/profiles',protect,getUserProfiles)
+
+////////////////////////////connnection page
+userRouter.post('/unfollow',protect,unfollowUsers)
+userRouter.post('/accept',protect,acceptConnectionRequest)
+
+
+
+/////
+userRouter.post('/profiles',protect,getUserProfiles)
 
  userRouter.get('/recent-messages',protect,getUserRecentMessages)
 

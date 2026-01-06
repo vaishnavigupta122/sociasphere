@@ -25,6 +25,6 @@ app.use('/api/post', postRouter)
 /////////////story roterrrrrrrrrr
  app.use('/api/story', storyRouter)
 // ///////////message roterrr
- app.use('api/message',messageRouter)
+ app.use('/api/message',messageRouter)
 const PORT = process.env.PORT || 4000;
 app.listen(PORT, () => console.log(`Server iS running on port ${PORT}`))

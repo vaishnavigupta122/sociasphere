@@ -1,10 +1,11 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit'
+import api from '../../api/axios.js'
 
 const initialState = {
-    connections: [],
-    pendingConnections: [],
-    followers: [],
-    following: []
+  connections: [],
+  pendingConnections: [],
+  followers: [],
+  following: []
 }
 export const fetchConnections = createAsyncThunk(
   'connections/fetchConnections',
@@ -12,33 +13,29 @@ export const fetchConnections = createAsyncThunk(
     const { data } = await api.get('/api/user/connections', {
       headers: { Authorization: `Bearer ${token}` }
     });
-    console.log('Backend response:', data); // 🔹 check what comes here
-    return data.success ? data : null;
-  }
-)
+    // console.log("✅ Backend response:", data);
+    return data.success ? data : null
+  })
 
 
 
 const connectionsSlice = createSlice({
-    name: 'connections',
-    initialState,
-    reducers: {
+  name: 'connections',
+  initialState,
+  reducers: {
 
-    },
-    extraReducers: (builder) => {
-        builder.addCase(fetchConnections.fulfilled,
-            (state, action) => {
-                if (action.payload) {
-                    state.connections = action.payload.connections
-                    state.pendingConnections = action.payload.pendingConnections
-                    state.followers = action.payload.followers
-                    state.following = action.payload.following
+  },
+  extraReducers: (builder) => {
+    builder.addCase(fetchConnections.fulfilled, (state, action) => {
+      if (action.payload) {
+        state.connections = action.payload.connections;
+        state.followers = action.payload.followers;
+        state.following = action.payload.following;
+        state.pendingConnections =action.payload. pendingConnections;
+      }
+    });
 
-                }
-
-            }
-        )
-    }
+  }
 
 
 })
